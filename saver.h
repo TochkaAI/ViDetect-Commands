@@ -16,7 +16,7 @@ DECLARE_PPROTO_COMMAND(SaverInfo)
 /**
   Возвращает информацию о параметрах сейвера
 */
-DECLARE_PPROTO_COMMAND(SaverBufferInfo)
+//DECLARE_PPROTO_COMMAND(SaverBufferInfo)
 
 /**
   Команда устанавливающая размер буффера кадров динамического сейвера
@@ -24,7 +24,7 @@ DECLARE_PPROTO_COMMAND(SaverBufferInfo)
   Кадры из буффера будут записаны в начало видео для просмотра
   предыстории события.
 */
-DECLARE_PPROTO_COMMAND(SetSaverBuffer)
+//DECLARE_PPROTO_COMMAND(SetSaverBuffer)
 
 /**
   Команда для запуска записи динамическим сейвером
@@ -36,6 +36,15 @@ DECLARE_PPROTO_COMMAND(SaverStart)
 */
 DECLARE_PPROTO_COMMAND(SaverStop)
 
+/**
+  Событие эмитируется в момент начала записи динамическим сейвером
+*/
+DECLARE_PPROTO_EVENT(SaverStarted)
+
+/**
+  Событие эмитируется в момент завершения записи динамическим сейвером
+*/
+DECLARE_PPROTO_EVENT(SaverStopped)
 
 } // namespace command
 
@@ -43,163 +52,201 @@ DECLARE_PPROTO_COMMAND(SaverStop)
 
 namespace data {
 
-//struct SaverInfo : Data<&command::SaverInfo,
-//                         Message::Type::Command>
-//{
-//    // Флаг обозначающий тип записи - с разметкой или без
-//    QString fileName;
+struct SaverInfo : Data<&command::SaverInfo,
+                         Message::Type::Command>
+{
+    bool origin = {true};
+    bool markup = {false};
 
-//    // Максимальное время записи видеофрагмента (сек.)
-//    quint32 maxSaveTime = {0};
+    DECLARE_B_SERIALIZE_FUNC
 
-//    //TODO информация об ограничениях?
-//    bool isMarkup = {false};
-
-
-//    DECLARE_B_SERIALIZE_FUNC
-
-//    J_SERIALIZE_BEGIN
-//        J_SERIALIZE_MAP_ITEM( "fileName"    , fileName    )
-//        J_SERIALIZE_MAP_ITEM( "maxSaveTime" , maxSaveTime )
-//    J_SERIALIZE_END
-//};
+    J_SERIALIZE_BEGIN
+        J_SERIALIZE_MAP_ITEM( "origin" , origin )
+        J_SERIALIZE_MAP_ITEM( "markup" , markup )
+    J_SERIALIZE_END
+};
 
 struct SaverInfoA : Data<&command::SaverInfo,
                           Message::Type::Answer>
 {
-    // Флаг обозначающий тип записи - с разметкой или без
-    QString fileName;
+    bool origin = {true};
+    bool markup = {false};
 
-    // Максимальное время записи видеофрагмента (сек.)
-    quint32 maxSaveTime = {0};
+    // QString fileName;
 
-    //TODO информация об ограничениях?
-    bool isMarkup = {false};
-
+    // // Максимальное время записи видеофрагмента (сек.)
+    // quint32 maxSaveTime = {0};
 
     DECLARE_B_SERIALIZE_FUNC
 
     J_SERIALIZE_BEGIN
-        J_SERIALIZE_MAP_ITEM( "file_name"     , fileName    )
-        J_SERIALIZE_MAP_ITEM( "max_save_time" , maxSaveTime )
-        J_SERIALIZE_MAP_ITEM( "is_markup"     , isMarkup    )
+        J_SERIALIZE_MAP_ITEM( "origin"        , origin      )
+        J_SERIALIZE_MAP_ITEM( "markup"        , markup      )
+        // J_SERIALIZE_MAP_ITEM( "file_name"     , fileName    )
+        // J_SERIALIZE_MAP_ITEM( "max_save_time" , maxSaveTime )
     J_SERIALIZE_END
 };
 
-//struct SaverBufferInfo : Data<&command::SaverBufferInfo,
+// struct SaverBufferInfo : Data<&command::SaverBufferInfo,
+//                                Message::Type::Command>
+// {
+//     bool origin = {true};
+//     bool markup = {false};
+
+//     DECLARE_B_SERIALIZE_FUNC
+
+//     J_SERIALIZE_BEGIN
+//         J_SERIALIZE_MAP_ITEM( "origin" , origin )
+//         J_SERIALIZE_MAP_ITEM( "markup" , markup )
+//     J_SERIALIZE_END
+// };
+
+// struct SaverBufferInfoA : Data<&command::SaverBufferInfo,
+//                                 Message::Type::Answer>
+// {
+//     bool origin = {true};
+//     bool markup = {false};
+
+//     // Число кадров в буфере
+//     quint32 frameCount = {0};
+
+//     // Число кадров в буффере без разметки
+//     // Максимальное значение ~ 500 кадров
+//     //quint32 bufferSizeClear = {0};
+
+//     // Число кадров в буффере с разметкой
+//     //quint32 bufferSizeMarkup = {0};
+
+//     DECLARE_B_SERIALIZE_FUNC
+
+//     J_SERIALIZE_BEGIN
+//         J_SERIALIZE_MAP_ITEM( "origin"      , origin     )
+//         J_SERIALIZE_MAP_ITEM( "markup"      , markup     )
+//         J_SERIALIZE_MAP_ITEM( "frame_count" , frameCount )
+//     J_SERIALIZE_END
+// };
+
+// struct SetSaverBuffer : Data<&command::SetSaverBuffer,
 //                               Message::Type::Command>
-//{
-//    // Число кадров в буффере без разметки
-//    // Максимальное значение ~ 500 кадров
-//    quint32 bufferSizeClear = {0};
+// {
+//     bool origin = {true};
+//     bool markup = {false};
 
-//    // Число кадров в буффере с разметкой
-//    quint32 bufferSizeMarkup = {0};
+//     // Число кадров в буффере. Максимальное значение 500 кадров
+//     quint32 bufferSize = {0};
 
-//    DECLARE_B_SERIALIZE_FUNC
+//     // // Число кадров в буффере без разметки
+//     // // Максимальное значение ~ 500 кадров
+//     // quint32 bufferSizeClear = {0};
 
-//    J_SERIALIZE_BEGIN
-//        J_SERIALIZE_MAP_ITEM( "bufferSizeClear"  , bufferSizeClear  )
-//        J_SERIALIZE_MAP_ITEM( "bufferSizeMarkup" , bufferSizeMarkup )
-//    J_SERIALIZE_END
-//};
+//     // // Число кадров в буффере с разметкой
+//     // quint32 bufferSizeMarkup = {0};
 
-struct SaverBufferInfoA : Data<&command::SaverBufferInfo,
-                                Message::Type::Answer>
-{
-    // Число кадров в буффере без разметки
-    // Максимальное значение ~ 500 кадров
-    quint32 bufferSizeClear = {0};
+//     DECLARE_B_SERIALIZE_FUNC
 
-    // Число кадров в буффере с разметкой
-    quint32 bufferSizeMarkup = {0};
-
-    DECLARE_B_SERIALIZE_FUNC
-
-    J_SERIALIZE_BEGIN
-        J_SERIALIZE_MAP_ITEM( "buffer_size_clear"  , bufferSizeClear  )
-        J_SERIALIZE_MAP_ITEM( "buffer_size_markup" , bufferSizeMarkup )
-    J_SERIALIZE_END
-};
-
-struct SetSaverBuffer : Data<&command::SetSaverBuffer,
-                              Message::Type::Command>
-{
-    // Число кадров в буффере без разметки
-    // Максимальное значение ~ 500 кадров
-    quint32 bufferSizeClear = {0};
-
-    // Число кадров в буффере с разметкой
-    quint32 bufferSizeMarkup = {0};
-
-    DECLARE_B_SERIALIZE_FUNC
-
-    J_SERIALIZE_BEGIN
-        J_SERIALIZE_MAP_ITEM( "buffer_size_clear"  , bufferSizeClear  )
-        J_SERIALIZE_MAP_ITEM( "buffer_size_markup" , bufferSizeMarkup )
-    J_SERIALIZE_END
-};
+//     J_SERIALIZE_BEGIN
+//         J_SERIALIZE_MAP_ITEM( "origin"      , origin     )
+//         J_SERIALIZE_MAP_ITEM( "markup"      , markup     )
+//         J_SERIALIZE_MAP_ITEM( "buffer_size" , bufferSize )
+//     J_SERIALIZE_END
+// };
 
 struct SaverStart : Data<&command::SaverStart,
                           Message::Type::Command,
                           Message::Type::Answer>
 {
-    int saverIndex = {-1};
-
-    // Флаг обозначающий тип записи - с разметкой или без
-    bool isMarkup = {true};
+    bool origin = {true};
+    bool markup = {false};
 
     // Максимальное время записи видеофрагмента (сек.)
-    quint32 maxSaveTime = {60};
+    //quint32 maxSaveTime = {60};
 
     // Флаг обозначающий необходимость завершить запись
     // без дополнительной команды
-    bool autoStop = {false};
+    //bool autoStop = {false};
 
     // Название файла записи
     // Если поле пусто, то будет использоваться стандартное именование
-    QString fileName;
+    //QString fileName;
 
     DECLARE_B_SERIALIZE_FUNC
 
     J_SERIALIZE_BEGIN
-        J_SERIALIZE_MAP_ITEM( "saver_index"   , saverIndex  )
-        J_SERIALIZE_MAP_ITEM( "is_markup"     , isMarkup    )
-        J_SERIALIZE_MAP_ITEM( "max_save_time" , maxSaveTime )
-        J_SERIALIZE_MAP_ITEM( "auto_stop"     , autoStop    )
-        J_SERIALIZE_MAP_ITEM( "file_name"     , fileName    )
+        J_SERIALIZE_MAP_ITEM( "origin"        , origin      )
+        J_SERIALIZE_MAP_ITEM( "markup"        , markup      )
+        //J_SERIALIZE_MAP_ITEM( "max_save_time" , maxSaveTime )
+        //J_SERIALIZE_MAP_ITEM( "auto_stop"     , autoStop    )
+        //J_SERIALIZE_MAP_ITEM( "file_name"     , fileName    )
     J_SERIALIZE_END
 };
-
-//struct SaverStop : Data<&command::SaverStop,
-//                         Message::Type::Command>
-//{
-//    // Название видеозаписи которая будет остановлена.
-//    // Это поле для информирования клиентской стороны
-//    QString fileName;
-
-//    DECLARE_B_SERIALIZE_FUNC
-
-//    J_SERIALIZE_BEGIN
-//        J_SERIALIZE_MAP_ITEM( "file_name" , fileName )
-//    J_SERIALIZE_END
-//};
 
 struct SaverStop : Data<&command::SaverStop,
                          Message::Type::Command,
                          Message::Type::Answer>
 {
-    int saverIndex = {-1};
+    bool origin = {true};
+    bool markup = {false};
 
-    // Название видеозаписи которая будет остановлена.
+    // Директория в которую выполняется запись
+    QString path;
+
+    // Название файла видеозаписи которая будет остановлена.
     // Это поле для информирования клиентской стороны
     QString fileName;
 
     DECLARE_B_SERIALIZE_FUNC
 
     J_SERIALIZE_BEGIN
-        J_SERIALIZE_MAP_ITEM( "saver_index" , saverIndex )
-        J_SERIALIZE_MAP_ITEM( "file_name"   , fileName   )
+        J_SERIALIZE_MAP_ITEM( "origin"    , origin   )
+        J_SERIALIZE_MAP_ITEM( "markup"    , markup   )
+        J_SERIALIZE_MAP_ITEM( "path"      , path     )
+        J_SERIALIZE_MAP_OPT ( "file_name" , fileName )
+    J_SERIALIZE_END
+};
+
+struct SaverStarted : Data<&command::SaverStarted,
+                            Message::Type::Event>
+{
+    bool origin = {true};
+    bool markup = {false};
+
+    // Директория в которую выполняется запись
+    QString path;
+
+    // Название файла видеозаписи которая будет остановлена.
+    // Это поле для информирования клиентской стороны
+    QString fileName;
+
+    DECLARE_B_SERIALIZE_FUNC
+
+    J_SERIALIZE_BEGIN
+        J_SERIALIZE_MAP_ITEM( "origin"    , origin   )
+        J_SERIALIZE_MAP_ITEM( "markup"    , markup   )
+        J_SERIALIZE_MAP_ITEM( "path"      , path     )
+        J_SERIALIZE_MAP_OPT ( "file_name" , fileName )
+    J_SERIALIZE_END
+};
+
+struct SaverStopped : Data<&command::SaverStopped,
+                            Message::Type::Event>
+{
+    bool origin = {true};
+    bool markup = {false};
+
+    // Директория в которую выполняется запись
+    QString path;
+
+    // Название файла видеозаписи которая будет остановлена.
+    // Это поле для информирования клиентской стороны
+    QString fileName;
+
+    DECLARE_B_SERIALIZE_FUNC
+
+    J_SERIALIZE_BEGIN
+        J_SERIALIZE_MAP_ITEM( "origin"    , origin   )
+        J_SERIALIZE_MAP_ITEM( "markup"    , markup   )
+        J_SERIALIZE_MAP_ITEM( "path"      , path     )
+        J_SERIALIZE_MAP_OPT ( "file_name" , fileName )
     J_SERIALIZE_END
 };
 
