@@ -190,8 +190,7 @@ struct SaverStop : Data<&command::SaverStop,
     // Директория в которую выполняется запись
     QString path;
 
-    // Название файла видеозаписи которая будет остановлена.
-    // Это поле для информирования клиентской стороны
+    // Название файла видеозаписи
     QString fileName;
 
     DECLARE_B_SERIALIZE_FUNC
@@ -213,8 +212,7 @@ struct SaverStarted : Data<&command::SaverStarted,
     // Директория в которую выполняется запись
     QString path;
 
-    // Название файла видеозаписи которая будет остановлена.
-    // Это поле для информирования клиентской стороны
+    // Название файла видеозаписи
     QString fileName;
 
     DECLARE_B_SERIALIZE_FUNC
@@ -236,8 +234,7 @@ struct SaverStopped : Data<&command::SaverStopped,
     // Директория в которую выполняется запись
     QString path;
 
-    // Название файла видеозаписи которая будет остановлена.
-    // Это поле для информирования клиентской стороны
+    // Название файла видеозаписи
     QString fileName;
 
     DECLARE_B_SERIALIZE_FUNC
